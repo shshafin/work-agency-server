@@ -1,0 +1,28 @@
+import { Response } from 'express';
+
+// মেটা ডাটার জন্য আলাদা টাইপ ডিফাইন করে রাখা ভালো
+type TMeta = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPage: number;
+};
+
+type TResponse<T> = {
+  statusCode: number;
+  success: boolean;
+  message?: string;
+  meta?: TMeta; // 👈 এখানে meta অপশনাল হিসেবে যোগ করা হয়েছে
+  data: T;
+};
+
+const sendResponse = <T>(res: Response, data: TResponse<T>) => {
+  res.status(data.statusCode).json({
+    success: data.success,
+    message: data.message,
+    meta: data.meta || null,
+    data: data.data,
+  });
+};
+
+export default sendResponse;

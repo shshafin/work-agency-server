@@ -1,0 +1,18 @@
+
+import { ZodError } from 'zod';
+import { TErrorResponse } from '../interface/error';
+import httpStatus from 'http-status';
+
+const handleZodError = (err: ZodError): TErrorResponse => {
+  const errorMessage = err.issues
+    .map((issue) => `${issue.path[issue.path.length - 1]} is ${issue.message}`)
+    .join('. ');
+
+  return {
+    statusCode: httpStatus.BAD_REQUEST,
+    message: 'Validation Error',
+    errorMessage,
+  };
+};
+
+export default handleZodError;

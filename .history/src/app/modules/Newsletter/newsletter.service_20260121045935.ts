@@ -1,0 +1,29 @@
+import { TNewsletter } from './newsletter.interface';
+import { Newsletter } from './newsletter.model';
+import QueryBuilder from '../../builder/QueryBuilder';
+
+const subscribeNewsletterIntoDB = async (payload: TNewsletter) => {
+  // Jodi age theke thake kintu unsubscribed hoy, tobe abar subscribe korbe
+  const result = await Newsletter.findOneAndUpdate(
+    { email: payload.email },
+    { isSubscribed: true },
+    { upsert: true, new: true },
+  );
+  return result;
+};
+
+const getAllSubscribersFromDB = async (query: Record<string, unknown>) => {
+  const newsletterQuery = new QueryBuilder(Newsletter.find(), query)
+    .filter()
+    .sort()
+    .paginate();
+
+  const result = await newsletterQuery.modelQuery;
+  const meta = await newsletterQuery.countTotal();
+  return { meta, result };
+};
+
+export const NewsletterService = {
+  subscribeNewsletterIntoDB,
+  getAllSubscribersFromDB,
+};
